@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+models/*.task
+*.db
+.DS_Store
