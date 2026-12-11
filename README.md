@@ -56,6 +56,6 @@ focus-sentinal/
 ### Development Roadmap
 
 * [x] **`v0.1` — Core Vision & Telemetry HUD:** Real-time landmark extraction, 3-second calibration, EMA smoothing, and adaptive 8 FPS / 1 FPS polling.
-* [ ] **`v0.2` — Smart Hysteresis & Alerts:** Add an 8-second grace-period timer to eliminate brief false alarms, native Windows desktop toast notifications, and a background `--headless` flag.
+* [x] **`v0.2` — Smart Hysteresis & Alerts:** Add an 8-second grace-period timer to eliminate brief false alarms, native Windows desktop toast notifications, and a background `--headless` flag.
 * [ ] **`v0.3` — Telemetry Storage & Analytics:** Log session events to SQLite and build a local Streamlit dashboard tracking daily focus streaks and slump hours.
 * [ ] **`v1.0` — Benchmarks & Test Suite:** Add `pytest` unit tests for coordinate geometry, profile CPU/RAM footprint, and add a live demo capture.
