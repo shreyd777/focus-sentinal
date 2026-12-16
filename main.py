@@ -5,6 +5,7 @@ from src.geometry import PostureAnalyzer
 from src.inference import EdgePoseDetector
 from src.notifier import DesktopNotifier
 from src.state_machine import FocusStateMachine
+from src.storage import TelemetryLogger
 
 STATE_COLORS = {
     "FOCUSED": (80, 220, 100),       # Green
@@ -38,7 +39,6 @@ def draw_hud(frame, landmarks, status: str, detail: str, drift_progress: float, 
     cv2.putText(frame, f"STATUS: {status}", (26, 44), cv2.FONT_HERSHEY_SIMPLEX, 0.72, color, 2)
     cv2.putText(frame, detail, (26, 72), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (230, 230, 230), 1)
 
-    # Draw grace-period countdown bar when DRIFTING or ALERT
     if drift_progress > 0.0:
         bar_x, bar_y, bar_w, bar_h = 26, 82, 340, 8
         cv2.rectangle(frame, (bar_x, bar_y), (bar_x + bar_w, bar_y + bar_h), (60, 60, 70), -1)
@@ -71,9 +71,10 @@ def main() -> None:
     analyzer = PostureAnalyzer(ema_alpha=0.25)
     fsm = FocusStateMachine(grace_period_sec=args.grace, alert_cooldown_sec=args.cooldown)
     notifier = DesktopNotifier()
+    logger = TelemetryLogger(mode="headless" if args.headless else "hud")
 
     if args.headless:
-        print("[Sentinel] Running in HEADLESS mode (Ctrl+C to stop).")
+        print(f"[Sentinel] Session {logger.session_id} started in HEADLESS mode (Ctrl+C to stop).")
         print("[Sentinel] Sit upright — auto-calibrating baseline now...")
         analyzer.start_calibration()
 
@@ -114,6 +115,8 @@ def main() -> None:
                 else:
                     status, detail = "SEARCHING", "No upper body detected"
 
+            logger.record(status, metrics)
+
             if args.headless and status != last_printed_status:
                 print(f"[Sentinel] {status}: {detail}")
                 last_printed_status = status
@@ -126,7 +129,7 @@ def main() -> None:
             if not args.headless:
                 effective_fps = 1.0 / max(1e-4, time.monotonic() - loop_start)
                 draw_hud(frame, landmarks, status, detail, drift_progress, metrics, effective_fps)
-                cv2.imshow("Focus & Posture Sentinel (v0.2)", frame)
+                cv2.imshow("Focus & Posture Sentinel (v0.3)", frame)
 
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord("q"):
@@ -137,6 +140,7 @@ def main() -> None:
     except KeyboardInterrupt:
         print("\n[Sentinel] Shutting down cleanly...")
     finally:
+        logger.close()
         cap.release()
         detector.close()
         cv2.destroyAllWindows()

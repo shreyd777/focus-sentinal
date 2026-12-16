@@ -4,3 +4,4 @@ __pycache__/
 models/*.task
 *.db
 .DS_Store
+data/
