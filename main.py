@@ -1,6 +1,7 @@
 import argparse
 import time
 import cv2
+from src.benchmark import run_benchmark
 from src.geometry import PostureAnalyzer
 from src.inference import EdgePoseDetector
 from src.notifier import DesktopNotifier
@@ -58,11 +59,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--headless", action="store_true", help="Run silently in background without webcam window")
     parser.add_argument("--grace", type=float, default=8.0, help="Grace period in seconds before triggering alert")
     parser.add_argument("--cooldown", type=float, default=30.0, help="Cooldown in seconds between notifications")
+    parser.add_argument("--benchmark", action="store_true", help="Profile 100 frames of edge latency, CPU, and RAM")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    if args.benchmark:
+        run_benchmark(num_frames=100)
+        return
+
     cap = cv2.VideoCapture(0)
     if not cap.isOpened():
         raise RuntimeError("Could not open webcam.")
@@ -129,7 +135,7 @@ def main() -> None:
             if not args.headless:
                 effective_fps = 1.0 / max(1e-4, time.monotonic() - loop_start)
                 draw_hud(frame, landmarks, status, detail, drift_progress, metrics, effective_fps)
-                cv2.imshow("Focus & Posture Sentinel (v0.3)", frame)
+                cv2.imshow("Focus & Posture Sentinel (v1.0)", frame)
 
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord("q"):
